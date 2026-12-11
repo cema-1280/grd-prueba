@@ -1,0 +1,32 @@
+{
+    "documentos": [
+        {
+            "id": "caritas-guia",
+            "titulo": "Guía de Cáritas Cuba - GRD y Consultas",
+            "categoria": "Guías Cáritas",
+            "descripcion": "Manual completo de la app y conceptos básicos de GRD.",
+            "archivo": "documentos/caritas-guia.md"
+        },
+        {
+            "id": "ley-149",
+            "titulo": "Ley 149/2022 - Protección de Datos Personales",
+            "categoria": "Legislación Cubana",
+            "descripcion": "Resumen de la ley cubana de protección de datos.",
+            "archivo": "documentos/ley-149.md"
+        },
+        {
+            "id": "glosario-grd",
+            "titulo": "Glosario de gestión del riesgo de desastres",
+            "categoria": "Guías Cáritas",
+            "descripcion": "Términos clave explicados en lenguaje de terreno.",
+            "archivo": "documentos/glosario-grd.md"
+        },
+        {
+            "id": "defensa-civil-caritas",
+            "titulo": "Defensa Civil de Cuba y el rol de Cáritas (borrador)",
+            "categoria": "Legislación Cubana",
+            "descripcion": "Cómo se organiza el sistema y qué le corresponde a cada actor.",
+            "archivo": "documentos/defensa-civil-caritas.md"
+        }
+    ]
+}

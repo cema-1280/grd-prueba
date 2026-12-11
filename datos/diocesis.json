@@ -1,0 +1,110 @@
+{
+    "version": "1.1",
+    "fecha": "2026-10-20",
+    "pais": "Cuba",
+    "organizacion": "Cáritas Cuba",
+    "total": 11,
+    "caritas_locales": [
+        {
+            "id": "pinar-del-rio",
+            "codigo": "CU-PDR",
+            "nombre": "Cáritas Pinar del Río",
+            "zona": "Occidente",
+            "provincias": [
+                "Pinar del Río"
+            ]
+        },
+        {
+            "id": "habana",
+            "codigo": "CU-HAB",
+            "nombre": "Cáritas Habana",
+            "zona": "Occidente",
+            "provincias": [
+                "La Habana",
+                "Mayabeque",
+                "Artemisa"
+            ]
+        },
+        {
+            "id": "matanzas",
+            "codigo": "CU-MTZ",
+            "nombre": "Cáritas Matanzas",
+            "zona": "Occidente",
+            "provincias": [
+                "Matanzas"
+            ]
+        },
+        {
+            "id": "cienfuegos",
+            "codigo": "CU-CFG",
+            "nombre": "Cáritas Cienfuegos",
+            "zona": "Centro",
+            "provincias": [
+                "Cienfuegos"
+            ]
+        },
+        {
+            "id": "santa-clara",
+            "codigo": "CU-STC",
+            "nombre": "Cáritas Santa Clara",
+            "zona": "Centro",
+            "provincias": [
+                "Villa Clara"
+            ]
+        },
+        {
+            "id": "ciego-de-avila",
+            "codigo": "CU-CAV",
+            "nombre": "Cáritas Ciego de Ávila",
+            "zona": "Centro",
+            "provincias": [
+                "Ciego de Ávila"
+            ]
+        },
+        {
+            "id": "camaguey",
+            "codigo": "CU-CMG",
+            "nombre": "Cáritas Camagüey",
+            "zona": "Centro-Oriente",
+            "provincias": [
+                "Camagüey"
+            ]
+        },
+        {
+            "id": "holguin",
+            "codigo": "CU-HLG",
+            "nombre": "Cáritas Holguín",
+            "zona": "Oriente",
+            "provincias": [
+                "Holguín"
+            ]
+        },
+        {
+            "id": "bayamo-manzanillo",
+            "codigo": "CU-BYM",
+            "nombre": "Cáritas Bayamo-Manzanillo",
+            "zona": "Oriente",
+            "provincias": [
+                "Granma"
+            ]
+        },
+        {
+            "id": "santiago-de-cuba",
+            "codigo": "CU-STG",
+            "nombre": "Cáritas Santiago de Cuba",
+            "zona": "Oriente",
+            "provincias": [
+                "Santiago de Cuba"
+            ]
+        },
+        {
+            "id": "guantanamo-baracoa",
+            "codigo": "CU-GTB",
+            "nombre": "Cáritas Guantánamo-Baracoa",
+            "zona": "Oriente",
+            "provincias": [
+                "Guantánamo"
+            ]
+        }
+    ]
+}
