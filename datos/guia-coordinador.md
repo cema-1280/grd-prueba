@@ -81,10 +81,11 @@ Una vez que pongas el PIN, verás estos botones:
 #### Hacer un respaldo
 1.  Entra a **Coordinación** → pestaña **Respaldo**.
 2.  Haz clic en **«Guardar respaldo»**.
-3.  Se descargará un archivo JSON. **Guárdalo en tu USB personal**. No lo envíes por WhatsApp (contiene nombres).
+3.  En el computador, elige tu **USB personal** como destino. Si la app dice que lo envió a Descargas, cópialo a la USB. No lo envíes por WhatsApp (contiene nombres).
+4.  Para recuperar la bitácora en otro equipo necesitas ese archivo y tu **código de activación** (tenlo en papel).
 
 #### Cambiar el PIN
-1.  En la pestaña **Respaldo**, busca la sección **«Cambiar PIN»**.
+1.  Entra en la pestaña **Seguridad** y busca **«Cambiar PIN»**.
 2.  Escribe tu PIN actual, el nuevo PIN y repítelo.
 3.  Haz clic en **«Cambiar PIN»**.
 

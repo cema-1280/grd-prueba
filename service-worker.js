@@ -4,7 +4,7 @@
 // IMPORTANTE: cada vez que cambies CUALQUIER archivo de la app
 // (contenido, código o estilos), cambia VERSION. Si no, los teléfonos
 // seguirán mostrando la versión vieja guardada en caché.
-const VERSION = '2026.12.10-prueba1';
+const VERSION = '2026.12.11-prueba2';
 const CACHE_NAME = 'gdr-prueba-' + VERSION;
 // Sin estos archivos la app no puede funcionar offline.
 // Si alguno falla al descargarse, la instalación se cancela y el teléfono
@@ -73,7 +73,7 @@ self.addEventListener('install', (event) => {
         const cache = await caches.open(CACHE_NAME);
 
         const criticos = await Promise.allSettled(
-            ARCHIVOS_CRITICOS.map((url) => cache.add(url))
+            ARCHIVOS_CRITICOS.map((url) => cache.add(new Request(url, { cache: 'reload' })))
         );
         const fallidos = ARCHIVOS_CRITICOS.filter((_, i) => criticos[i].status === 'rejected');
         if (fallidos.length > 0) {
@@ -82,7 +82,7 @@ self.addEventListener('install', (event) => {
             throw new Error('Archivos críticos no disponibles: ' + fallidos.join(', '));
         }
 
-        await Promise.allSettled(ARCHIVOS_OPCIONALES.map((url) => cache.add(url)));
+        await Promise.allSettled(ARCHIVOS_OPCIONALES.map((url) => cache.add(new Request(url, { cache: 'reload' }))));
         await self.skipWaiting();
     })());
 });

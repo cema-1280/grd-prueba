@@ -183,45 +183,38 @@
     limpio.siguiente = Math.max(max + 1, Math.min(9999, parseInt(o.siguiente, 10) || 1));
     return limpio;
   }
-  // ===== RESPALDO AUTOMÁTICO EN CARPETA LOCAL =====
-  let carpetaRespaldo = null;
+  // ===== RESPALDO: un solo botón, la persona elige dónde guardarlo =====
+  const K_ULTIMO = 'gdr_ultimo_respaldo';
+  function ultimoRespaldo() { try { return localStorage.getItem(K_ULTIMO) || ''; } catch (e) { return ''; } }
+  function anotarRespaldo() { try { localStorage.setItem(K_ULTIMO, C.hoy()); } catch (e) { } }
 
-  window.elegirCarpetaRespaldo = async function () {
+  async function guardarRespaldo() {
+    const nombre = 'bitacora-GRD-' + datos.caritas + '-' + C.hoy() + '.json';
+    const texto = JSON.stringify(datos, null, 1);
+    const aDescargas = () => {
+      descargar(nombre, texto, 'application/json'); anotarRespaldo();
+      aviso = { tipo: 'ok', texto: 'Respaldo enviado a Descargas. Cópialo ahora a tu USB personal.' };
+    };
+    if (!window.showSaveFilePicker) { aDescargas(); return pintar(); }
     try {
-      if (!window.showDirectoryPicker) {
-        alert('Tu navegador no soporta el respaldo automático. Usa Chrome en laptop.');
-        return;
-      }
-      carpetaRespaldo = await window.showDirectoryPicker();
-      alert('Carpeta de respaldo elegida. Los respaldos se guardarán aquí automáticamente.');
+      const destino = await window.showSaveFilePicker({ suggestedName: nombre, types: [{ description: 'Respaldo GRD', accept: { 'application/json': ['.json'] } }] });
+      const salida = await destino.createWritable();
+      await salida.write(texto);
+      await salida.close();
+      anotarRespaldo();
+      aviso = { tipo: 'ok', texto: 'Respaldo guardado donde elegiste: ' + destino.name };
     } catch (e) {
-      console.log('El coordinador canceló la elección de carpeta.');
+      if (e && e.name === 'AbortError') aviso = { tipo: 'mal', texto: 'Cancelaste: NO se guardó ningún respaldo.' };
+      else if (e && (e.name === 'SecurityError' || e.name === 'NotAllowedError')) aDescargas();
+      else aviso = { tipo: 'mal', texto: 'NO se pudo guardar el respaldo. Revisa la USB e inténtalo otra vez.' };
     }
-  };
-
-  window.guardarRespaldoAutomatico = async function () {
-    if (!carpetaRespaldo) return;
-    try {
-      const datos = leerDatos();
-      if (!datos) return;
-      const texto = JSON.stringify(datos);
-      const archivo = await carpetaRespaldo.getFileHandle(`respaldo-${new Date().toISOString().slice(0, 10)}.json`, { create: true });
-      const writable = await archivo.createWritable();
-      await writable.write(texto);
-      await writable.close();
-      console.log('Respaldo automático guardado.');
-    } catch (e) {
-      console.error('Error al guardar respaldo automático:', e);
-    }
-  };
-
-  let timerRespaldo = null;
-  function programarRespaldoAutomatico() {
-    if (timerRespaldo) clearTimeout(timerRespaldo);
-    timerRespaldo = setTimeout(() => {
-      guardarRespaldoAutomatico();
-    }, 5000);
+    pintar();
   }
+
+  // El PIN no usa type="password" para que el navegador no ofrezca guardarlo.
+  const TIPO_PIN = (window.CSS && window.CSS.supports && window.CSS.supports('-webkit-text-security', 'disc'))
+    ? 'type="text" style="-webkit-text-security:disc" autocapitalize="off" autocorrect="off" spellcheck="false"'
+    : 'type="password"';
 
   window.GDR_BITACORA = { resumen, fusionar, procesarLineas, registrar, textoReporte, csvParroquias, validarRespaldo, celdaCSV, clave };
 
@@ -230,7 +223,7 @@
 
   function leerDatos() { try { const t = localStorage.getItem(K_DATOS); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
   function guardarDatos() {
-    try { localStorage.setItem(K_DATOS, JSON.stringify(datos)); if (typeof programarRespaldoAutomatico === 'function') programarRespaldoAutomatico(); return true; }
+    try { localStorage.setItem(K_DATOS, JSON.stringify(datos)); return true; }
     catch (e) { aviso = { tipo: 'mal', texto: 'No se pudo guardar en este navegador (¿modo privado o sin espacio?). Haz un respaldo' }; return false; }
   }
   const hayCripto = () => !!(window.crypto && window.crypto.subtle && window.TextEncoder);
@@ -272,20 +265,20 @@
       '<p>Aquí guardas, solo en este dispositivo, el <b>nombre y la parroquia</b> de cada código. Crea un PIN para abrirla.</p>' +
       '<div class="bit-form"><label>Cáritas Local de este equipo<select id="bit-caritas">' + opts + '</select></label>' +
       '<label>Código de activación (te lo da tu coordinador nacional)<input id="bit-codigo" type="text" placeholder="Ej. FNN9BRKKRSV6CVMA" style="width:100%; padding:8px; margin-bottom:8px;"></label>' +
-      '<label>PIN (8 caracteres, números o letras)<input id="bit-pin1" type="password" maxlength="8" autocomplete="off" placeholder="Mínimo 8 caracteres"></label>' +
-      '<label>Repite el PIN<input id="bit-pin2" type="password" maxlength="8" autocomplete="off"></label>' +
+      '<label>PIN (8 caracteres, números o letras)<input id="bit-pin1" ' + TIPO_PIN + ' maxlength="8" autocomplete="off" placeholder="Mínimo 8 caracteres"></label>' +
+      '<label>Repite el PIN<input id="bit-pin2" ' + TIPO_PIN + ' maxlength="8" autocomplete="off"></label>' +
       '<button class="btn-guardar" data-acc="crear">Crear bitácora</button></div>' +
       '<p class="bit-nota">Si olvidas el PIN no hay forma de recuperarlo. Por eso conviene guardar un respaldo en tu USB.</p>');
   }
   function pantallaPin() {
-    marco(avisoHTML() + '<div class="bit-form"><label>PIN<input id="bit-pin" type="password" maxlength="8" autocomplete="off"></label>' +
+    marco(avisoHTML() + '<div class="bit-form"><label>PIN<input id="bit-pin" ' + TIPO_PIN + ' maxlength="8" autocomplete="off"></label>' +
       '<button class="btn-guardar" data-acc="entrar">Abrir</button></div>' +
       '<p class="bit-nota"><a href="#" data-acc="olvide">Olvidé mi PIN</a></p>');
     const i = document.getElementById('bit-pin'); if (i) i.focus();
   }
 
   function barra() {
-    const t = [['resumen', 'Resumen'], ['personas', 'Personas'], ['recibir', 'Recibir avances'], ['reporte', 'Reporte'], ['respaldo', 'Respaldo']];
+    const t = [['resumen', 'Resumen'], ['personas', 'Personas'], ['recibir', 'Recibir avances'], ['reporte', 'Reporte'], ['respaldo', 'Respaldo'], ['seguridad', 'Seguridad']];
     return '<div class="bit-barra">' + t.map(x => '<button class="bit-tab' + (vista === x[0] ? ' activa' : '') + '" data-acc="ir:' + x[0] + '">' + x[1] + '</button>').join('') +
       '<button class="bit-tab" data-acc="nombres">' + (verNombres ? 'Ocultar nombres' : 'Mostrar nombres') + '</button>' +
       '<button class="bit-tab" data-acc="cerrar">Cerrar bitácora</button></div>';
@@ -378,40 +371,34 @@
   }
 
   function vistaReporte() {
-    const agrupar = !!document.getElementById('bit-agrupar') && document.getElementById('bit-agrupar').checked;
+    const casilla = document.getElementById('bit-agrupar');
+    const agrupar = casilla ? casilla.checked : true;
     textoReporteActual = textoReporte(datos, { nombreCaritas: nombreCaritas(), agrupar }, C.hoy());
     return avisoHTML() + '<p>Este es el reporte para el encargado nacional. <b>No lleva nombres ni códigos.</b> Cada reporte reemplaza al anterior, así que puedes enviarlo por el canal que tengas (WhatsApp, USB, impreso).</p>' +
       '<label class="bit-check"><input id="bit-agrupar" type="checkbox" data-acc="reporte-recalcular"' + (agrupar ? ' checked' : '') + '> Agrupar las parroquias con menos de 3 personas en «Otras» (protege a quienes se identifican fácil en una comunidad pequeña)</label>' +
       '<pre class="bit-pre" id="bit-texto">' + esc(textoReporteActual) + '</pre>' +
-      '<div class="bit-fila"><button class="btn-guardar" data-acc="copiar-reporte">Copiar texto</button><button class="btn-cancelar" data-acc="txt-reporte">Descargar .txt</button><button class="btn-cancelar" data-acc="csv-reporte">Descargar .csv por parroquia</button></div>'
-    '<h3>Cambiar PIN</h3>' +
-      '<div class="bit-form">' +
-      '<label>PIN actual: <input type="password" id="bit-pin-act" maxlength="8" autocomplete="off" style="width:100%; padding:8px; margin-bottom:8px;"></label>' +
-      '<label>Nuevo PIN (8 letras o números, sin tildes): <input type="password" id="bit-pin-nuevo1" maxlength="8" autocomplete="off" style="width:100%; padding:8px; margin-bottom:8px;"></label>' +
-      '<label>Repite el nuevo PIN: <input type="password" id="bit-pin-nuevo2" maxlength="8" autocomplete="off" style="width:100%; padding:8px; margin-bottom:8px;"></label>' +
-      '<button class="btn-guardar" data-acc="cambiarpin">Cambiar PIN</button>' +
-      '</div>' +
-      '<p class="bit-nota">Si olvidas el PIN no hay forma de recuperarlo. Guarda un respaldo.</p>';
+      '<div class="bit-fila"><button class="btn-guardar" data-acc="copiar-reporte">Copiar texto</button><button class="btn-cancelar" data-acc="txt-reporte">Descargar .txt</button><button class="btn-cancelar" data-acc="csv-reporte">Descargar .csv por parroquia</button></div>';
   }
 
   function vistaRespaldo() {
+    const u = ultimoRespaldo();
     return avisoHTML() + '<p class="bit-msg bit-aviso"><b>Cuidado:</b> el respaldo contiene nombres y parroquias. Guárdalo solo en tu USB personal y no lo envíes por WhatsApp.</p>' +
+      '<p><b>' + (u ? 'Último respaldo en este equipo: ' + esc(u) : 'Todavía no has hecho ningún respaldo en este equipo.') + '</b></p>' +
       '<div class="bit-fila"><button class="btn-guardar" data-acc="respaldar">Guardar respaldo</button>' +
-      '<button class="btn-guardar" onclick="elegirCarpetaRespaldo()" style="margin-top:8px;">Elegir carpeta de respaldo automático</button>' +
       '<label class="btn-cancelar bit-archivo">Restaurar respaldo<input id="bit-restaurar" type="file" accept=".json,application/json" hidden></label></div>' +
-      '<p class="bit-nota">Restaurar reemplaza lo que hay ahora. Haz un respaldo cada vez que recibas avances: si el navegador se limpia o la laptop se daña, sin respaldo se pierde todo.</p>' +
+      '<p class="bit-nota">Haz un respaldo cada vez que recibas avances y guárdalo en tu USB. Restaurar reemplaza lo que hay ahora.</p>' +
+      '<p class="bit-nota">Para recuperar la bitácora en otro equipo necesitas dos cosas: este archivo y tu código de activación (tenlo en papel).</p>';
+  }
 
-      // --- CAMBIAR PIN ---
-      '<h3>Cambiar PIN</h3>' +
+  function vistaSeguridad() {
+    return avisoHTML() + '<h3>Cambiar PIN</h3>' +
       '<div class="bit-form">' +
-      '<label>PIN actual: <input type="password" id="bit-pin-act" maxlength="8" autocomplete="off" style="width:100%; padding:8px; margin-bottom:8px;"></label>' +
-      '<label>Nuevo PIN (8 letras o números, sin tildes): <input type="password" id="bit-pin-nuevo1" maxlength="8" autocomplete="off" style="width:100%; padding:8px; margin-bottom:8px;"></label>' +
-      '<label>Repite el nuevo PIN: <input type="password" id="bit-pin-nuevo2" maxlength="8" autocomplete="off" style="width:100%; padding:8px; margin-bottom:8px;"></label>' +
+      '<label>PIN actual: <input ' + TIPO_PIN + ' id="bit-pin-act" maxlength="8" autocomplete="off"></label>' +
+      '<label>Nuevo PIN (8 letras o números, sin tildes): <input ' + TIPO_PIN + ' id="bit-pin-nuevo1" maxlength="8" autocomplete="off"></label>' +
+      '<label>Repite el nuevo PIN: <input ' + TIPO_PIN + ' id="bit-pin-nuevo2" maxlength="8" autocomplete="off"></label>' +
       '<button class="btn-guardar" data-acc="cambiarpin">Cambiar PIN</button>' +
       '</div>' +
-      '<p class="bit-nota">Si olvidas el PIN no hay forma de recuperarlo. Guarda un respaldo.</p>' +
-
-      // --- BORRAR TODO ---
+      '<p class="bit-nota">Si olvidas el PIN no hay forma de recuperarlo.</p>' +
       '<h3>Borrar todo</h3><p class="bit-nota">Elimina la bitácora completa de este equipo (derecho de cancelación).</p><button class="btn-mini bit-borrar" data-acc="borrar-todo">Borrar toda la bitácora</button>';
   }
   function pintar() {
@@ -421,6 +408,7 @@
     else if (vista === 'recibir') cuerpo = vistaRecibir();
     else if (vista === 'reporte') cuerpo = vistaReporte();
     else if (vista === 'respaldo') cuerpo = vistaRespaldo();
+    else if (vista === 'seguridad') cuerpo = vistaSeguridad();
     else cuerpo = avisoHTML() + vistaResumen();
     marco('<p class="bit-sub">' + esc(nombreCaritas()) + ' · contiene nombres: no la proyectes ni la compartas</p>' + barra() + '<div class="bit-cuerpo">' + cuerpo + '</div>');
     document.querySelector('.accesos-rapidos').style.setProperty('display', 'grid', 'important');
@@ -511,7 +499,7 @@
     }
     if (a === 'olvide') {
       if (window.confirm('Sin el PIN no se puede abrir la bitácora. Si continúas se BORRA toda y empiezas de nuevo (puedes restaurar un respaldo después). ¿Borrar?')) {
-        try { localStorage.removeItem(K_DATOS); localStorage.removeItem(K_PIN); } catch (e) { }
+        try { localStorage.removeItem(K_DATOS); localStorage.removeItem(K_PIN); localStorage.removeItem(K_ULTIMO); } catch (e) { }
         datos = sessionStorage.removeItem('bitacora_desbloqueada');
         desbloqueada = false; return abrirBitacora();
       }
@@ -567,11 +555,11 @@
     if (a === 'copiar-reporte') return copiar(textoReporteActual, ok => { aviso = { tipo: ok ? 'ok' : 'mal', texto: ok ? 'Copiado.' : 'No se pudo copiar: selecciónalo y cópialo a mano.' }; const m = document.querySelector('.bit-cuerpo'); if (m) m.insertAdjacentHTML('afterbegin', avisoHTML()); });
     if (a === 'txt-reporte') return descargar('reporte-GRD-' + datos.caritas + '-' + C.hoy() + '.txt', textoReporteActual);
     if (a === 'csv-reporte') return descargar('parroquias-GRD-' + datos.caritas + '-' + C.hoy() + '.csv', csvParroquias(datos), 'text/csv');
-    if (a === 'respaldar') { descargar('bitacora-GRD-' + datos.caritas + '-' + C.hoy() + '.json', JSON.stringify(datos, null, 1), 'application/json'); aviso = { tipo: 'ok', texto: 'Respaldo descargado. Guárdalo en tu USB personal.' }; return pintar(); }
+    if (a === 'respaldar') return guardarRespaldo();
     if (a === 'borrar-todo') {
       if (!window.confirm('Se borrará TODA la bitácora de este equipo (personas, parroquias y avances). ¿Continuar?')) return;
       if (!window.confirm('Última confirmación: ¿ya guardaste un respaldo si lo necesitas?')) return;
-      try { localStorage.removeItem(K_DATOS); localStorage.removeItem(K_PIN); } catch (e) { }
+      try { localStorage.removeItem(K_DATOS); localStorage.removeItem(K_PIN); localStorage.removeItem(K_ULTIMO); } catch (e) { }
       try { sessionStorage.removeItem('bitacora_desbloqueada'); } catch (e) { }
       datos = null; desbloqueada = false; ultimaTarjeta = null; return abrirBitacora();
     }
